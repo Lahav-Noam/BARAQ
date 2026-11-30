@@ -20,6 +20,6 @@
 - [x] SOAR `block_ip` TTL / expiry and auto-unblock
 - [ ] Agent key rotation / attestation for telemetry ingestion
 - [x] ML hold-out validation and promotion gate enforcement
-- [ ] Backup restore drill automation
+- [x] Backup restore drill automation
 - [x] Paging configuration validation at startup
 "
