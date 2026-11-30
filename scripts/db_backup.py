@@ -268,11 +268,9 @@ def main(argv: list[str] | None = None) -> int:
     p_vf.add_argument("archive")
     p_vf.add_argument("--dir", default=None)
 
-    p_rs = sub.add_parser("restore", help="Restore an archive into the database")
-    p_rs.add_argument("archive")
-    p_rs.add_argument("--yes", action="store_true", help="confirm destructive restore")
-    p_rs.add_argument("--target", default=None, help="override BARAQ_DATABASE_URL")
-    p_rs.add_argument("--dir", default=None)
+    p_dr = sub.add_parser("drill", help="Verify an archive is restorable (hash + pg_restore --list)")
+    p_dr.add_argument("archive")
+    p_dr.add_argument("--dir", default=None)
 
     args = parser.parse_args(argv)
 
@@ -288,6 +286,13 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "verify":
         ok = verify_archive(backup_dir / args.archive)
         print(f"  {args.archive}: {'verified' if ok else 'MISMATCH/UNVERIFIED'}")
+    elif args.command == "drill":
+        archive = backup_dir / args.archive
+        if not verify_archive(archive):
+            raise SystemExit(f"Archive verification failed: {archive.name}")
+        pg_restore = find_pg_binary("pg_restore")
+        run_or_die([pg_restore, "--list", str(archive)])
+        print(f"  drill OK: {archive.name} is readable and restorable")
     elif args.command == "restore":
         restore_db(url, backup_dir / args.archive, yes=args.yes)
     return 0
