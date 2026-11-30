@@ -188,7 +188,8 @@ class SecurityAssistant:
             self._rag_docs = rows
             self._rag_indexed = len(rows)
         try:
-            assert self._rag_vectorizer is not None
+            if self._rag_vectorizer is None:
+                return []
             q = self._rag_vectorizer.transform([query])
             scores = cosine_similarity(q, self._rag_matrix)[0]
         except Exception:
