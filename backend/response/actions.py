@@ -12,12 +12,13 @@ from __future__ import annotations
 
 import ctypes
 import ipaddress
+import json
 import logging
 import os
 import re
 import shutil
 import subprocess
-from datetime import UTC
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 logger = logging.getLogger("baraq.response.actions")
@@ -25,6 +26,9 @@ logger = logging.getLogger("baraq.response.actions")
 # ── Safety ────────────────────────────────────────────────────────────────
 QUARANTINE_DIR = Path(os.getenv("BARAQ_QUARANTINE_DIR", r"C:\BaraqQuarantine"))
 FIREWALL_RULE_PREFIX = "BARAQ-SOAR"
+BLOCKED_IPS_FILE = Path(
+    os.getenv("BARAQ_BLOCKED_IPS_FILE", str(Path.home() / "AppData" / "Local" / "BARAQ" / "blocked_ips.json"))
+)
 
 
 # ── Safety guards ─────────────────────────────────────────────────────────
@@ -142,8 +146,54 @@ def _run(cmd: list[str], timeout: int = 30, elevate: bool = False) -> tuple[bool
 
 # ── Block IP ──────────────────────────────────────────────────────────────
 
-def block_ip(ip: str) -> tuple[str, str]:
-    """Block an IP via Windows Firewall (inbound + outbound rules)."""
+def _load_blocked_ips() -> dict[str, str]:
+    try:
+        if BLOCKED_IPS_FILE.is_file():
+            return json.loads(BLOCKED_IPS_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        logger.debug("Failed to load blocked-IP registry")
+    return {}
+
+
+def _save_blocked_ips(data: dict[str, str]) -> None:
+    try:
+        BLOCKED_IPS_FILE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = BLOCKED_IPS_FILE.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
+        tmp.replace(BLOCKED_IPS_FILE)
+    except Exception as exc:
+        logger.warning("Failed to save blocked-IP registry: %s", exc)
+
+
+def cleanup_expired_blocks() -> list[str]:
+    """Unblock IPs whose TTL has expired. Returns list of unblocked IPs."""
+    data = _load_blocked_ips()
+    now = datetime.now(UTC)
+    expired = []
+    for ip, expiry in list(data.items()):
+        try:
+            if datetime.fromisoformat(expiry) <= now:
+                expired.append(ip)
+        except ValueError:
+            continue
+    for ip in expired:
+        unblock_ip(ip)
+        data.pop(ip, None)
+    if expired:
+        _save_blocked_ips(data)
+    return expired
+
+
+def block_ip(ip: str, duration_minutes: int = 60) -> tuple[str, str]:
+    """Block an IP via Windows Firewall (inbound + outbound rules).
+
+    ``duration_minutes`` sets an expiry TTL; expired blocks are removed by
+    :func:`cleanup_expired_blocks` (call from the scheduler or on demand).
+    A value of ``0`` (or negative) makes the block permanent.
+    """
+    # Expire any stale blocks first so the registry stays consistent.
+    cleanup_expired_blocks()
+
     if not ip:
         return "failed", "No IP address provided."
 
@@ -152,6 +202,9 @@ def block_ip(ip: str) -> tuple[str, str]:
         ipaddress.ip_address(ip)
     except ValueError:
         return "failed", f"Invalid IP address: {ip}"
+
+    if duration_minutes < 0:
+        duration_minutes = 0
 
     rule_in = f"{FIREWALL_RULE_PREFIX}-IN-{ip.replace('.', '-')}"
     rule_out = f"{FIREWALL_RULE_PREFIX}-OUT-{ip.replace('.', '-')}"
@@ -169,7 +222,15 @@ def block_ip(ip: str) -> tuple[str, str]:
 
     if ok1 and ok2:
         logger.info("Blocked IP %s via Windows Firewall", ip)
-        return "success", f"Inbound + outbound firewall rules created for {ip}. Traffic blocked."
+        if duration_minutes and duration_minutes > 0:
+            expiry = (datetime.now(UTC) + timedelta(minutes=duration_minutes)).isoformat()
+            data = _load_blocked_ips()
+            data[ip] = expiry
+            _save_blocked_ips(data)
+        detail = f"Inbound + outbound firewall rules created for {ip}. Traffic blocked."
+        if duration_minutes and duration_minutes > 0:
+            detail += f" Expires in {duration_minutes} minutes."
+        return "success", detail
     return "failed", f"Firewall error: {out1} | {out2}"
 
 
@@ -183,6 +244,9 @@ def unblock_ip(ip: str) -> tuple[str, str]:
     rule_out = f"{FIREWALL_RULE_PREFIX}-OUT-{ip.replace('.', '-')}"
     _run(["netsh", "advfirewall", "firewall", "delete", "rule", f"name={rule_in}"], elevate=True)
     _run(["netsh", "advfirewall", "firewall", "delete", "rule", f"name={rule_out}"], elevate=True)
+    data = _load_blocked_ips()
+    data.pop(ip, None)
+    _save_blocked_ips(data)
     return "success", f"Firewall rules removed for {ip}."
 
 
