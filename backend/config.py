@@ -1536,6 +1536,19 @@ AGENT_KEYS: dict[str, str] = {
     **{str(k): str(v) for k, v in _env_agent_keys.items()},
 }
 
+#: Revoked agent keys (in-memory). Admins can revoke a leaked key at runtime;
+#: revocation is not persisted across restarts - rotate BARAQ_AGENT_KEYS and
+#: restart to make it permanent.
+REVOKED_AGENT_KEYS: set[str] = set()
+
+
+def revoke_agent_key(key: str) -> None:
+    REVOKED_AGENT_KEYS.add((key or "").strip())
+
+
+def is_agent_key_revoked(key: str) -> bool:
+    return (key or "").strip() in REVOKED_AGENT_KEYS
+
 #: Tenant attribution for remote agents: {"agent-id": "org-id"}. Agents
 #: without an entry are treated as system/central telemetry (org ""), which
 #: only global (admin) roles can read. Use stable org ids - e.g. the short

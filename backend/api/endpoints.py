@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session
 
 from backend.api.system import run_pipeline
 from backend.audit import client_ip, log_action
-from backend.config import AGENT_KEYS, agent_org
+from backend.config import AGENT_KEYS, agent_org, is_agent_key_revoked
 from backend.database.connection import get_db
 from backend.database.models import AgentCommand, Endpoint, NormalizedEvent, Verdict
 from backend.security import actor_name, require_admin, require_auth, tenant_scope
@@ -57,7 +57,10 @@ def require_agent(
     x_agent_key: str | None = Header(default=None, alias=AGENT_KEY_HEADER),
 ) -> str:
     """Resolve the calling agent's id from the X-Agent-Key header."""
-    agent_id = AGENT_KEYS.get((x_agent_key or "").strip())
+    _key = (x_agent_key or "").strip()
+    if is_agent_key_revoked(_key):
+        raise HTTPException(401, "Agent key has been revoked")
+    agent_id = AGENT_KEYS.get(_key)
     if not agent_id:
         raise HTTPException(401, "Missing or invalid agent key (X-Agent-Key header)")
     return agent_id
@@ -119,7 +122,10 @@ def ingest(
     db: Session = Depends(get_db),
 ):
     """Agent intake: validate key, tag host, run the full pipeline."""
-    agent_id = AGENT_KEYS.get((x_agent_key or "").strip())
+    _key = (x_agent_key or "").strip()
+    if is_agent_key_revoked(_key):
+        raise HTTPException(401, "Agent key has been revoked")
+    agent_id = AGENT_KEYS.get(_key)
     if not agent_id:
         raise HTTPException(401, "Missing or invalid agent key (X-Agent-Key header)")
 

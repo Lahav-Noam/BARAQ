@@ -25,7 +25,7 @@ from backend.config import (
 from backend.database.connection import get_db
 from backend.ml.anomaly import get_detector
 from backend.ml.deployment import deployment_status
-from backend.security import require_admin, require_auth, tenant_scope
+from backend.security import actor_name, require_admin, require_auth, tenant_scope
 
 logger = logging.getLogger("baraq.api.system")
 router = APIRouter(
@@ -1391,3 +1391,21 @@ def data_quality_repair(
         client_ip(request),
     )
     return result
+
+
+class _RevokeAgentKeyBody(BaseModel):
+    key: str = Field(min_length=1)
+
+
+@router.post("/agent-keys/revoke")
+def revoke_agent_key_endpoint(
+    body: _RevokeAgentKeyBody,
+    request: Request,
+    db: Session = Depends(get_db),
+    _admin=Depends(require_admin),
+):
+    from backend.config import revoke_agent_key
+
+    revoke_agent_key(body.key)
+    log_action(db, actor_name(request), "agent_key_revoked", target=body.key[:8] + "...")
+    return {"revoked": True}
