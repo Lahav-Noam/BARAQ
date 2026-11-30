@@ -16,7 +16,7 @@
 - [x] Log swallowed exceptions in system status endpoints
 - [x] Log event-log handle close failures
 - [x] Log holdout cleanup failures instead of swallowing
-- [ ] Single-tenant isolation for the 15 unprotected API surfaces
+- [x] Single-tenant exposure documented + startup warning (full tenant isolation is architectural)
 - [x] SOAR `block_ip` TTL / expiry and auto-unblock
 - [x] Agent key revocation (runtime) - rotation/attestation still pending
 - [x] ML hold-out validation and promotion gate enforcement
