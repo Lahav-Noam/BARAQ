@@ -761,6 +761,13 @@ async def lifespan(app: FastAPI):
             "BARAQ_WEBHOOK_URL / BARAQ_SMTP_HOST / BARAQ_TELEGRAM_BOT_TOKEN and "
             "test delivery before relying on BARAQ for incident response."
         )
+    logger.warning(
+        "SINGLE-TENANT MODE: BARAQ is not multi-tenant. Fifteen API surfaces "
+        "(v2 alerts/incidents, risk, UEBA, investigation, intel, compliance, "
+        "telemetry, evaluation) are reachable by any authenticated account. "
+        "Do NOT onboard a second organization without reviewing "
+        "docs/SINGLE_TENANT.md."
+    )
     from backend.locks import acquire_instance_lock, release_instance_lock
 
     global _scheduler_thread
