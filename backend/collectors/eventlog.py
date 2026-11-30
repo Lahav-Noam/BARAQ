@@ -2299,8 +2299,8 @@ class WindowsEventLogCollector(BaseCollector):
         finally:
             try:
                 win32evtlog.EvtClose(handle)
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.debug("EvtClose failed: %s", exc)
 
     @staticmethod
     def _parse_data_xml(xml: str) -> dict:
