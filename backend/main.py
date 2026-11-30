@@ -1564,7 +1564,7 @@ if FRONTEND_DIST.is_dir():
         static_file = FRONTEND_DIST / stripped
         if stripped:
             resolved = static_file.resolve()
-            if not str(resolved).startswith(str(FRONTEND_DIST.resolve())):
+            if not str(resolved).startswith(str(FRONTEND_DIST.resolve()) + os.sep):
                 raise HTTPException(status_code=404, detail="Not Found")
         if stripped and static_file.is_file():
             ext = static_file.suffix.lower()
