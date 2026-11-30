@@ -187,8 +187,8 @@ def _cleanup(session: Session, engine, path: str) -> None:
     try:
         session.close()
         engine.dispose()
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("holdout cleanup failed: %s", exc)
     if not path:
         return
     _drop_scratch_postgres(path)
