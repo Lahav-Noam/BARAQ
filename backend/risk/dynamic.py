@@ -139,15 +139,35 @@ _PRIVATE_IP_PREFIXES = (
 def _external_ips(facts) -> list[str]:
     """Return IPs that are truly external (non-RFC1918, non-loopback, etc.).
 
-    Uses the same private-prefix list as backend/risk/engine so internal
-    addresses are never misclassified as external and wrongly flagged as
-    suspicious network activity.
+    Uses ipaddress so every private/reserved range (including the full
+    100.64.0.0/10 CGNAT block and IPv6 ULA/link-local) is recognised,
+    instead of a hand-maintained (and incomplete) prefix list.
     """
-    return [
-        ip
-        for ip in facts.ips
-        if ip and not ip.startswith(_PRIVATE_IP_PREFIXES)
-    ]
+    import ipaddress
+
+    out: list[str] = []
+    for ip in facts.ips or []:
+        if not ip:
+            continue
+        try:
+            addr = ipaddress.ip_address(ip)
+        except ValueError:
+            # Not a parseable IP - keep the legacy prefix heuristic as fallback.
+            if ip.startswith(_PRIVATE_IP_PREFIXES):
+                continue
+            out.append(ip)
+            continue
+        if (
+            addr.is_private
+            or addr.is_loopback
+            or addr.is_link_local
+            or addr.is_reserved
+            or addr.is_multicast
+            or addr.is_unspecified
+        ):
+            continue
+        out.append(ip)
+    return out
 
 
 def _known_user(facts, session) -> bool:
