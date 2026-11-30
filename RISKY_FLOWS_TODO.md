@@ -17,7 +17,7 @@
 - [x] Log event-log handle close failures
 - [x] Log holdout cleanup failures instead of swallowing
 - [ ] Single-tenant isolation for the 15 unprotected API surfaces
-- [ ] SOAR `block_ip` TTL / expiry and auto-unblock
+- [x] SOAR `block_ip` TTL / expiry and auto-unblock
 - [ ] Agent key rotation / attestation for telemetry ingestion
 - [ ] ML hold-out validation and promotion gate enforcement
 - [ ] Backup restore drill automation
