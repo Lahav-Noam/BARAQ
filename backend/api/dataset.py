@@ -157,7 +157,7 @@ def dataset_download(file_id: int, db: Session = Depends(get_db)):
     if row is None:
         raise HTTPException(404, "File not found")
     path = os.path.join(DATASET_DIR, row.filename)
-    if not os.path.realpath(path).startswith(os.path.realpath(DATASET_DIR)):
+    if not os.path.realpath(path).startswith(os.path.realpath(DATASET_DIR) + os.sep):
         raise HTTPException(403, "Access denied")
     if not os.path.exists(path):
         raise HTTPException(404, "File missing on disk")
@@ -180,7 +180,7 @@ def dataset_download_latest(db: Session = Depends(get_db)):
     if row is None:
         raise HTTPException(404, "No CSV files yet")
     path = os.path.join(DATASET_DIR, row.filename)
-    if not os.path.realpath(path).startswith(os.path.realpath(DATASET_DIR)):
+    if not os.path.realpath(path).startswith(os.path.realpath(DATASET_DIR) + os.sep):
         raise HTTPException(403, "Access denied")
     if not os.path.exists(path):
         raise HTTPException(404, "File missing on disk")
