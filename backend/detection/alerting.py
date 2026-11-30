@@ -199,6 +199,11 @@ class AlertingService:
                     ev.ml_score = round(float(score), 4)
                     anomaly_scores.append(ev)
                     ml_present = True
+        from backend.ml.deployment import enforcement_allowed
+
+        if not enforcement_allowed():
+            anomaly_scores = []
+            ml_present = False
         final, level = hybrid_risk(
             severity=severity or result.severity,
             confidence=result.confidence,
