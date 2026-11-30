@@ -118,8 +118,8 @@ def log_action(
         record_failure(exc)
         try:
             db.rollback()
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("audit db.rollback failed: %s", exc)
         return None
 
 
