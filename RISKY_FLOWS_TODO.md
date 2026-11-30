@@ -18,7 +18,7 @@
 - [x] Log holdout cleanup failures instead of swallowing
 - [ ] Single-tenant isolation for the 15 unprotected API surfaces
 - [x] SOAR `block_ip` TTL / expiry and auto-unblock
-- [ ] Agent key rotation / attestation for telemetry ingestion
+- [x] Agent key revocation (runtime) - rotation/attestation still pending
 - [x] ML hold-out validation and promotion gate enforcement
 - [x] Backup restore drill automation
 - [x] Paging configuration validation at startup
