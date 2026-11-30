@@ -752,6 +752,15 @@ async def lifespan(app: FastAPI):
             "file-delete churn detections are DISABLED. Install Sysmon with a "
             "full schema to restore full coverage."
         )
+    from backend.config import SMTP_HOST, TELEGRAM_BOT_TOKEN, WEBHOOK_URL
+
+    if not (WEBHOOK_URL or SMTP_HOST or TELEGRAM_BOT_TOKEN):
+        logger.warning(
+            "PAGING NOT CONFIGURED: no webhook, SMTP, or Telegram channel is set. "
+            "Alerts will only be visible in the dashboard; configure "
+            "BARAQ_WEBHOOK_URL / BARAQ_SMTP_HOST / BARAQ_TELEGRAM_BOT_TOKEN and "
+            "test delivery before relying on BARAQ for incident response."
+        )
     from backend.locks import acquire_instance_lock, release_instance_lock
 
     global _scheduler_thread
