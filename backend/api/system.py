@@ -616,8 +616,8 @@ def ml_status():
             )
         finally:
             db.close()
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("scored-events count failed: %s", exc)
 
     # v7/v8 enhanced status
     ensemble_status = detector.ensemble.status() if detector.ensemble is not None else None
@@ -853,8 +853,8 @@ def _build_robustness_sessions() -> tuple[dict, dict, dict]:
                     vec = event_feature_vector(ev, _shared_session=db)
                     if vec:
                         all_vectors.append(vec)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.debug("feature vector failed: %s", exc)
 
         user_sessions = {}
         for user, events in user_events.items():
@@ -864,8 +864,8 @@ def _build_robustness_sessions() -> tuple[dict, dict, dict]:
                     vec = event_feature_vector(ev, _shared_session=db)
                     if vec:
                         vectors.append(vec)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.debug("feature vector failed: %s", exc)
             if vectors:
                 user_sessions[user] = np.array(vectors, dtype=np.float32)
 
@@ -877,8 +877,8 @@ def _build_robustness_sessions() -> tuple[dict, dict, dict]:
                     vec = event_feature_vector(ev, _shared_session=db)
                     if vec:
                         vectors.append(vec)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.debug("feature vector failed: %s", exc)
             if vectors:
                 env_sessions[host] = np.array(vectors, dtype=np.float32)
 
