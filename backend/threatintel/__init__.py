@@ -277,26 +277,27 @@ def _http_json(
             if new_parsed.scheme not in ("https",):
                 return None  # block non-HTTPS redirects
             new_hostname = new_parsed.hostname
-            if new_hostname:
-                try:
-                    new_ip = ipaddress.ip_address(
-                        socket.gethostbyname(new_hostname)
+            if not new_hostname:
+                return None  # require an explicit host on every redirect
+            try:
+                new_ip = ipaddress.ip_address(
+                    socket.gethostbyname(new_hostname)
+                )
+                if (
+                    new_ip.is_private
+                    or new_ip.is_loopback
+                    or new_ip.is_link_local
+                    or new_ip.is_reserved
+                    or new_ip.is_multicast
+                ):
+                    logger.debug(
+                        "Threat-intel: blocking redirect to %s (%s)",
+                        new_hostname,
+                        new_ip,
                     )
-                    if (
-                        new_ip.is_private
-                        or new_ip.is_loopback
-                        or new_ip.is_link_local
-                        or new_ip.is_reserved
-                        or new_ip.is_multicast
-                    ):
-                        logger.debug(
-                            "Threat-intel: blocking redirect to %s (%s)",
-                            new_hostname,
-                            new_ip,
-                        )
-                        return None
-                except socket.gaierror:
                     return None
+            except socket.gaierror:
+                return None
             # Rebuild redirect URL to the resolved IP with original Host.
             connect_netloc = f"{new_ip}:{new_parsed.port or 443}"
             newurl = urlunparse(
