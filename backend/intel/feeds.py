@@ -195,6 +195,30 @@ def _misp_attributes(data: dict) -> list[tuple[str, str, str, float]]:
 def _fetch_url(
     url: str, headers: dict[str, str] | None = None, timeout: float | None = None
 ) -> str | None:
+    # SSRF guard: feeds are admin-configured, but still resolve and block
+    # private/loopback/link-local/reserved hosts so a misconfigured or
+    # hostile feed URL cannot reach internal services.
+    import ipaddress
+    import socket
+    from urllib.parse import urlparse
+
+    parsed = urlparse(url)
+    hostname = parsed.hostname
+    if hostname:
+        try:
+            ip = ipaddress.ip_address(socket.gethostbyname(hostname))
+        except (socket.gaierror, ValueError):
+            return None
+        if (
+            ip.is_private
+            or ip.is_loopback
+            or ip.is_link_local
+            or ip.is_reserved
+            or ip.is_multicast
+            or ip.is_unspecified
+        ):
+            logger.warning("Feed fetch blocked (private host): %s (%s)", url, ip)
+            return None
     req = urllib.request.Request(url, headers=headers or {})
     try:
         with urllib.request.urlopen(
