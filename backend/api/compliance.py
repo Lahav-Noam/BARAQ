@@ -128,7 +128,8 @@ def compliance_report_endpoint(
                 "remediation": gap.remediation,
             })
         fw = get_framework(framework.upper())
-        assert fw is not None
+        if fw is None:
+            raise HTTPException(status_code=404, detail="Unknown framework")
         for ctrl in fw.controls:
             if ctrl.status == "compliant":
                 controls.append({
