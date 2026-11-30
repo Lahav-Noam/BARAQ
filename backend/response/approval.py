@@ -99,8 +99,11 @@ class ApprovalWorkflow:
             if record.is_expired():
                 record.status = ApprovalStatus.EXPIRED
                 record.resolved_at = datetime.now(UTC).isoformat()
-            if record.status == ApprovalStatus.PENDING:
-                self._pending[record.id] = record
+            # Keep every record (pending/approved/rejected/expired) in memory
+            # so approved approvals survive service restarts and is_approved()
+            # keeps working after a reload. Previously only PENDING records
+            # were retained, silently dropping approved SOAR approvals.
+            self._pending[record.id] = record
 
     def _save(self) -> None:
         APPROVALS_DIR.mkdir(parents=True, exist_ok=True)
