@@ -183,7 +183,7 @@ def list_network(
         from datetime import datetime as _dt
 
         try:
-            since_dt = _dt.fromisoformat(since)
+            since_dt = _dt.fromisoformat(since.replace("Z", "+00:00"))
             stmt = stmt.where(NetworkConnection.observed_at >= since_dt)
         except ValueError:
             pass
