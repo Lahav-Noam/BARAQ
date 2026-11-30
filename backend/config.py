@@ -293,8 +293,8 @@ def _ensure_secure_secrets(env_path: Path = ENV_PATH) -> None:
     if _adopted:
         try:
             vault.set_many(_adopted)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("Vault migration of legacy config failed: %s", exc)
         for _k, _v in _adopted.items():
             os.environ.setdefault(_k, _v)
 
