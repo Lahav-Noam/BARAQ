@@ -90,13 +90,14 @@ class InstanceLock:
         from backend.config import SCHEDULER_LOCK_TTL_SECONDS
 
         def _beat():
-            assert self._heartbeat_stop is not None
+            if self._heartbeat_stop is None:
+                return
             while not self._heartbeat_stop.is_set():
                 try:
-                    assert self._redis is not None
-                    self._redis.set(
-                        self._name, self._redis_token, ex=SCHEDULER_LOCK_TTL_SECONDS
-                    )
+                    if self._redis is not None:
+                        self._redis.set(
+                            self._name, self._redis_token, ex=SCHEDULER_LOCK_TTL_SECONDS
+                        )
                 except Exception:
                     logger.debug("Redis lock heartbeat failed")
                 self._heartbeat_stop.wait(SCHEDULER_LOCK_TTL_SECONDS / 3)
