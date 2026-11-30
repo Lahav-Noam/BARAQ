@@ -19,7 +19,7 @@
 - [ ] Single-tenant isolation for the 15 unprotected API surfaces
 - [x] SOAR `block_ip` TTL / expiry and auto-unblock
 - [ ] Agent key rotation / attestation for telemetry ingestion
-- [ ] ML hold-out validation and promotion gate enforcement
+- [x] ML hold-out validation and promotion gate enforcement
 - [ ] Backup restore drill automation
-- [ ] Paging configuration validation at startup
+- [x] Paging configuration validation at startup
 "
