@@ -254,8 +254,6 @@ def export_data(
             val = getattr(row, col, None)
             if isinstance(val, datetime):
                 val = val.isoformat()
-            elif isinstance(val, bool):
-                val = val
             elif val is None:
                 val = ""
             else:
