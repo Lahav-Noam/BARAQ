@@ -4831,7 +4831,7 @@ class MLAnomalyDetector:
                                 _X_eval_arr = np.array(_X_eval, dtype=float)
                                 _y_eval_arr = np.array(_y_eval, dtype=int)
                                 _model = new_models[behavior]
-                                _scores = detector.score_events(
+                                _scores = _model.score_events(
                                     [list(f) for f in _X_eval_arr]
                                 )
                                 # Evaluate at the stream's new threshold
