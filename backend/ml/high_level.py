@@ -745,7 +745,6 @@ class HighLevelDetector:
             'trained_at': self.trained_at,
             'training_manifest': self.training_manifest,
             'features': FEATURES,
-            'feature_version': FEATURE_VERSION,
             '_rule_norm': self._rule_norm,
         }
         joblib.dump(bundle, path)
