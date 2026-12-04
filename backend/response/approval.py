@@ -197,7 +197,6 @@ class ApprovalWorkflow:
 
     def is_approved(self, action_type: str, action_params: dict) -> bool:
         """True if an APPROVED request exists for this (action, target) pair."""
-        key = self._key(action_type, action_params)
         for record in self._pending.values():
             if (
                 record.action_type == action_type
