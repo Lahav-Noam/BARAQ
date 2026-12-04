@@ -1404,6 +1404,7 @@ def revoke_agent_key_endpoint(
     db: Session = Depends(get_db),
     _admin=Depends(require_admin),
 ):
+    from backend.audit import log_action
     from backend.config import revoke_agent_key
 
     revoke_agent_key(body.key)
