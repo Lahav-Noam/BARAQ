@@ -98,7 +98,6 @@ BENIGN_BULK_PROCESSES = {
     # Chromium/WebView and desktop dev tooling move the same volumes through
     # the same hosts as anything else; measured on real traffic.
     "msedgewebview2.exe",
-    "msedge.exe",
     "webview2.exe",
     "code.exe",
     "code-sidecar.exe",
