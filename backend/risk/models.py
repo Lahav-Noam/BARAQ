@@ -33,10 +33,9 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
 )
-from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from backend.database.models import Base
+from backend.database.models import Base, JSONColumnType
 
 
 def _utcnow() -> datetime:
@@ -194,7 +193,7 @@ class EntityRiskV2Factor(Base):
     contribution: Mapped[float] = mapped_column(Float, default=0.0)
 
     reason: Mapped[str] = mapped_column(Text, default="")
-    evidence: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    evidence: Mapped[dict | None] = mapped_column(JSONColumnType, nullable=True)
 
     #: DIRECT evidence or CONTEXTUAL propagation (spec 6.81).
     origin: Mapped[str] = mapped_column(String(16), default="DIRECT")
@@ -249,7 +248,7 @@ class EntityRiskV2AuditEvent(Base):
     )
     action: Mapped[str] = mapped_column(String(32), index=True)
     actor: Mapped[str] = mapped_column(String(128), default="system")
-    details: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    details: Mapped[dict | None] = mapped_column(JSONColumnType, nullable=True)
     old_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     new_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     old_state: Mapped[str | None] = mapped_column(String(16), nullable=True)

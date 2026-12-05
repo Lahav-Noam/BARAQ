@@ -29,10 +29,9 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
-from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from backend.database.models import Base
+from backend.database.models import Base, JSONColumnType
 
 
 def _utcnow() -> datetime:
@@ -71,15 +70,15 @@ class CorrelationFindingRecord(Base):
     last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
     #: Member group ids in sequence order (spec 5.3).
-    member_group_ids: Mapped[list | None] = mapped_column(JSONB, nullable=True)
-    member_alert_ids: Mapped[list | None] = mapped_column(JSONB, nullable=True)
-    entities: Mapped[list | None] = mapped_column(JSONB, nullable=True)
-    hosts: Mapped[list | None] = mapped_column(JSONB, nullable=True)
-    users: Mapped[list | None] = mapped_column(JSONB, nullable=True)
-    source_ips: Mapped[list | None] = mapped_column(JSONB, nullable=True)
-    mitre_tactics: Mapped[list | None] = mapped_column(JSONB, nullable=True)
-    mitre_techniques: Mapped[list | None] = mapped_column(JSONB, nullable=True)
-    observables: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    member_group_ids: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
+    member_alert_ids: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
+    entities: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
+    hosts: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
+    users: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
+    source_ips: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
+    mitre_tactics: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
+    mitre_techniques: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
+    observables: Mapped[dict | None] = mapped_column(JSONColumnType, nullable=True)
 
     #: Deterministic correlation confidence (spec 5.23) - never risk.
     confidence: Mapped[float] = mapped_column(Float, default=0.0)
@@ -177,9 +176,9 @@ class CorrelationEdge(Base):
     target_group_id: Mapped[str] = mapped_column(String(32), index=True)
     relationship_type: Mapped[str] = mapped_column(String(32), index=True)
     time_delta_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    shared_entities: Mapped[list | None] = mapped_column(JSONB, nullable=True)
-    shared_techniques: Mapped[list | None] = mapped_column(JSONB, nullable=True)
-    evidence: Mapped[list | None] = mapped_column(JSONB, nullable=True)
+    shared_entities: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
+    shared_techniques: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
+    evidence: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
     strength: Mapped[float] = mapped_column(Float, default=0.0)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow
@@ -219,7 +218,7 @@ class CorrelationAuditEvent(Base):
     )
     action: Mapped[str] = mapped_column(String(32), index=True)
     actor: Mapped[str] = mapped_column(String(128), default="system")
-    details: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    details: Mapped[dict | None] = mapped_column(JSONColumnType, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow
     )

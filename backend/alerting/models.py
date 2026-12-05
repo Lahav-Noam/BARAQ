@@ -18,10 +18,9 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from sqlalchemy import DateTime, Float, Integer, String, Text
-from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from backend.database.models import Base
+from backend.database.models import Base, JSONColumnType
 
 
 def _utcnow() -> datetime:
@@ -65,11 +64,11 @@ class AlertRecord(Base):
     mitre_tactic: Mapped[str] = mapped_column(String(64), default="")
     mitre_technique: Mapped[str] = mapped_column(String(64), index=True, default="")
 
-    evidence: Mapped[list | None] = mapped_column(JSONB, nullable=True)
-    observables: Mapped[list | None] = mapped_column(JSONB, nullable=True)
+    evidence: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
+    observables: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
 
     #: detection_ids merged into this alert (spec 3.8).
-    detection_ids: Mapped[list | None] = mapped_column(JSONB, nullable=True)
+    detection_ids: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow
@@ -142,9 +141,9 @@ class AlertOccurrence(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     alert_id: Mapped[str] = mapped_column(String(32), index=True)
     detection_id: Mapped[str] = mapped_column(String(64), index=True)
-    event_ids: Mapped[list | None] = mapped_column(JSONB, nullable=True)
+    event_ids: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
     timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
-    evidence: Mapped[list | None] = mapped_column(JSONB, nullable=True)
+    evidence: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow
     )
@@ -178,7 +177,7 @@ class AlertAuditEvent(Base):
     actor: Mapped[str] = mapped_column(String(128), default="system")
     #: JSON payload for the action (spec 3.35 "metadata"). Named ``details``
     #: because ``metadata`` is a reserved declarative attribute name.
-    details: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    details: Mapped[dict | None] = mapped_column(JSONColumnType, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow
     )
@@ -203,5 +202,5 @@ class AlertSuppressionRule(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
     #: Scope matchers, e.g. {"detector_id": "D001", "host": "ml-host",
     #: "user": "*", "source_ip": "185.0.0.0/8"}. "*" matches anything.
-    scope: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    scope: Mapped[dict | None] = mapped_column(JSONColumnType, nullable=True)
     suppressed_count: Mapped[int] = mapped_column(Integer, default=0)

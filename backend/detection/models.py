@@ -9,10 +9,9 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from sqlalchemy import DateTime, Float, Integer, String, Text
-from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from backend.database.models import Base
+from backend.database.models import Base, JSONColumnType
 
 
 class DetectionRecord(Base):
@@ -38,7 +37,7 @@ class DetectionRecord(Base):
     last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
     event_id: Mapped[str] = mapped_column(String(128), default="")
-    event_ids: Mapped[list | None] = mapped_column(JSONB, nullable=True)
+    event_ids: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
 
     host_id: Mapped[str] = mapped_column(String(128), default="")
     host_name: Mapped[str] = mapped_column(String(128), index=True, default="")
@@ -50,8 +49,8 @@ class DetectionRecord(Base):
     mitre_tactic: Mapped[str] = mapped_column(String(64), default="")
     mitre_technique: Mapped[str] = mapped_column(String(64), default="", index=True)
 
-    evidence: Mapped[list | None] = mapped_column(JSONB, nullable=True)
-    observables: Mapped[list | None] = mapped_column(JSONB, nullable=True)
+    evidence: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
+    observables: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
 
     status: Mapped[str] = mapped_column(String(16), index=True, default="new")
 

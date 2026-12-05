@@ -31,10 +31,9 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
-from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from backend.database.models import Base
+from backend.database.models import Base, JSONColumnType
 
 
 def _utcnow() -> datetime:
@@ -78,14 +77,14 @@ class BehaviorGroupRecord(Base):
     occurrence_count: Mapped[int] = mapped_column(Integer, default=0)
 
     #: Member alert ids in first-seen order (spec 4.2).
-    alert_ids: Mapped[list | None] = mapped_column(JSONB, nullable=True)
-    host_ids: Mapped[list | None] = mapped_column(JSONB, nullable=True)
-    user_ids: Mapped[list | None] = mapped_column(JSONB, nullable=True)
-    source_ips: Mapped[list | None] = mapped_column(JSONB, nullable=True)
-    mitre_tactics: Mapped[list | None] = mapped_column(JSONB, nullable=True)
-    mitre_techniques: Mapped[list | None] = mapped_column(JSONB, nullable=True)
+    alert_ids: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
+    host_ids: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
+    user_ids: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
+    source_ips: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
+    mitre_tactics: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
+    mitre_techniques: Mapped[list | None] = mapped_column(JSONColumnType, nullable=True)
     #: Aggregated unique observables (spec 4.24).
-    observables: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    observables: Mapped[dict | None] = mapped_column(JSONColumnType, nullable=True)
 
     #: Deterministic grouping confidence (spec 4.27) - NOT a risk score.
     confidence: Mapped[float] = mapped_column(Float, default=0.0)
@@ -201,7 +200,7 @@ class BehaviorGroupAuditEvent(Base):
     )
     action: Mapped[str] = mapped_column(String(32), index=True)
     actor: Mapped[str] = mapped_column(String(128), default="system")
-    details: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    details: Mapped[dict | None] = mapped_column(JSONColumnType, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow
     )
