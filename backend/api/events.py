@@ -155,13 +155,35 @@ def get_event(event_id: int, request: Request, db: Session = Depends(get_db)):
 @router.get("/processes")
 def list_processes(
     request: Request,
-    limit: int = Query(200, ge=1, le=1000),
+    limit: int = Query(5000, ge=1, le=50000),
     db: Session = Depends(get_db),
 ):
+    """Return every known process, one row per PID.
+
+    The collector inserts a row whenever a process is first seen or changes,
+    so the table accumulates history. Collapse that history to the latest
+    observation per PID and return *all* of them (no small page cap) so the
+    UI can show the complete process list.
+    """
+    cond = _org_condition(ProcessRecord, request)
+    latest = (
+        select(
+            ProcessRecord.pid.label("pid"),
+            func.max(ProcessRecord.observed_at).label("last_seen"),
+        )
+        .where(*cond)
+        .group_by(ProcessRecord.pid)
+        .subquery()
+    )
     rows = db.scalars(
         select(ProcessRecord)
-        .where(*_org_condition(ProcessRecord, request))
-        .order_by(ProcessRecord.observed_at.desc())
+        .join(
+            latest,
+            (ProcessRecord.pid == latest.c.pid)
+            & (ProcessRecord.observed_at == latest.c.last_seen),
+        )
+        .where(*cond)
+        .order_by(ProcessRecord.name.asc(), ProcessRecord.pid.asc())
         .limit(limit)
     ).all()
     return {"total": len(rows), "items": [p.to_dict() for p in rows]}
@@ -170,13 +192,20 @@ def list_processes(
 @router.get("/network")
 def list_network(
     request: Request,
-    limit: int = Query(500, ge=1, le=2000),
+    limit: int = Query(20000, ge=1, le=50000),
     remote_ip: str | None = None,
     since: str | None = None,
     direction: str | None = None,
     db: Session = Depends(get_db),
 ):
-    stmt = select(NetworkConnection).where(*_org_condition(NetworkConnection, request))
+    cond = _org_condition(NetworkConnection, request)
+    stmt = select(NetworkConnection).where(*cond)
+    # Only surface the most recent collection snapshot. The collector writes
+    # every live connection each cycle, so without this the endpoint mixes
+    # several snapshots together and shows duplicate/stale rows.
+    latest_ts = db.scalar(select(func.max(NetworkConnection.observed_at)).where(*cond))
+    if latest_ts is not None:
+        stmt = stmt.where(NetworkConnection.observed_at == latest_ts)
     if remote_ip:
         stmt = stmt.where(NetworkConnection.remote_ip == remote_ip)
     if since:

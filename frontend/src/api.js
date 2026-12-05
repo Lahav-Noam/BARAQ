@@ -226,8 +226,8 @@ export const api = {
     });
     return request(`/api/events?${qs.toString()}`);
   },
-  processes: (limit = 200) => request(`/api/processes?limit=${limit}`),
-  network: (limit = 500, opts = {}) => {
+  processes: (limit = 5000) => request(`/api/processes?limit=${limit}`),
+  network: (limit = 20000, opts = {}) => {
     const p = new URLSearchParams({ limit });
     if (opts.since) p.set("since", opts.since);
     if (opts.direction) p.set("direction", opts.direction);
