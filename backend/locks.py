@@ -110,6 +110,17 @@ class InstanceLock:
     def _acquire_postgres(self) -> bool:
         if self._engine is None:
             return False
+        # SQLite (development fallback) has no advisory locks. It serialises
+        # writers with file locks and the dev fallback is single-instance by
+        # design, so treat the lock as held and let the scheduler run locally.
+        if self._engine.dialect.name != "postgresql":
+            self._held = True
+            logger.info(
+                "Instance lock: %s backend, scheduler runs locally "
+                "(no distributed lock needed)",
+                self._engine.dialect.name,
+            )
+            return True
         try:
             conn = self._engine.connect()
             conn = conn.execution_options(isolation_level="AUTOCOMMIT")
