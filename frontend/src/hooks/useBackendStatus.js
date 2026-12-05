@@ -9,7 +9,7 @@ export function useBackendStatus() {
   const fetchStatus = useCallback(async () => {
     try {
       const health = await api.get("/api/health");
-      setOnline(health?.status === "ok" || health?.status === "healthy");
+      setOnline(["ok", "healthy", "warning"].includes(health?.status));
     } catch {
       setOnline(false);
     }
