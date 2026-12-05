@@ -19,6 +19,9 @@
 param(
     [string]$Server = "http://localhost:8001",
     [string]$Key = "",
+    # Accepted for installer compatibility. Tenant attribution is applied
+    # server-side from BARAQ_AGENT_ORGS, so the agent does not send it.
+    [string]$Org = "",
     [int]$Interval = 15,
     # Pin the server certificate (PEM). Self-signed / private-CA deployments
     # otherwise fail the TLS handshake, and the fix operators reach for first
