@@ -57,6 +57,8 @@ def _slo_freshness(session) -> tuple[float, float]:
     newest = session.scalar(select(func.max(NormalizedEvent.timestamp)))
     if not newest:
         return 0.0, 0.0
+    if newest.tzinfo is None:
+        newest = newest.replace(tzinfo=UTC)
     lag = max(0.0, (datetime.now(UTC) - newest).total_seconds() / 3600.0)
     cutoff = newest - timedelta(hours=24)
     fresh = int(

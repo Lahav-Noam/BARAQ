@@ -985,7 +985,15 @@ class SecurityAssistant:
                 1
                 for e in eps
                 if e.last_seen
-                and (datetime.now(UTC) - e.last_seen).total_seconds() <= 300
+                and (
+                    datetime.now(UTC)
+                    - (
+                        e.last_seen
+                        if e.last_seen.tzinfo
+                        else e.last_seen.replace(tzinfo=UTC)
+                    )
+                ).total_seconds()
+                <= 300
             )
             lines.append(f"Endpoints: {online}/{len(eps)} reporting")
         except Exception:

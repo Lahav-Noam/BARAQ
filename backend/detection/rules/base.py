@@ -141,7 +141,7 @@ class BaseRule(ABC):
         from backend.passcache import _FEATURE_CACHE_TLS
 
         cache = getattr(_FEATURE_CACHE_TLS, "cache", None)
-        window_min = int((datetime.now(UTC) - since).total_seconds() // 60)
+        window_min = int((datetime.now(UTC) - (since if since.tzinfo else since.replace(tzinfo=UTC))).total_seconds() // 60)
         key = ("cmdline_candidates", self.org, window_min)
         if cache is not None and key in cache:
             return list(cache[key])

@@ -1123,6 +1123,10 @@ def _get_time_since_last_event(session, behavior: str) -> float:
 
             if isinstance(last_event, str):
                 last_event = datetime.fromisoformat(last_event.replace("Z", "+00:00"))
+            # SQLite returns naive datetimes; treat them as UTC so the
+            # subtraction against an aware "now" does not raise.
+            if last_event.tzinfo is None:
+                last_event = last_event.replace(tzinfo=UTC)
 
             delta = datetime.now(UTC) - last_event
             return max(0.0, min(24.0, delta.total_seconds() / 3600.0))  # cap at 24 hours
@@ -1401,6 +1405,8 @@ def _get_cross_stream_features(
                 )
             )
             if last_event_time:
+                if last_event_time.tzinfo is None:
+                    last_event_time = last_event_time.replace(tzinfo=UTC)
                 time_since_last = (
                     datetime.now(UTC) - last_event_time
                 ).total_seconds() / 3600.0
@@ -3345,7 +3351,10 @@ class MLAnomalyDetector:
         if not self.trained_at:
             return True, "never-trained"
         try:
-            age = datetime.now(UTC) - datetime.fromisoformat(self.trained_at)
+            trained_at = datetime.fromisoformat(self.trained_at)
+            if trained_at.tzinfo is None:
+                trained_at = trained_at.replace(tzinfo=UTC)
+            age = datetime.now(UTC) - trained_at
         except ValueError:
             return True, "unparseable-trained-at"
         if age > timedelta(minutes=ML_RETRAIN_AFTER_MINUTES):

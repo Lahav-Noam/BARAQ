@@ -534,6 +534,10 @@ class AlertingService:
                 # pipelines and tests.
                 cooldown = ALERT_RETRIGGER_COOLDOWN_SECONDS
                 last_update = alert.updated_at
+                # SQLite returns naive datetimes; normalise to UTC so the
+                # subtraction against an aware "now" does not raise.
+                if last_update is not None and last_update.tzinfo is None:
+                    last_update = last_update.replace(tzinfo=UTC)
                 if (
                     cooldown > 0
                     and last_update

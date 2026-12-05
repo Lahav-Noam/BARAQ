@@ -102,9 +102,12 @@ def _refresh_health(endpoint: Endpoint) -> None:
     from backend.config import AGENT_OFFLINE_SECONDS, AGENT_STALE_SECONDS
 
     now = datetime.now(UTC)
+    last_seen = endpoint.last_seen
+    if last_seen is not None and last_seen.tzinfo is None:
+        last_seen = last_seen.replace(tzinfo=UTC)
     age = (
-        (now - endpoint.last_seen).total_seconds()
-        if endpoint.last_seen
+        (now - last_seen).total_seconds()
+        if last_seen
         else float("inf")
     )
     if age <= AGENT_STALE_SECONDS:
